@@ -9,7 +9,7 @@ ZIP_PATH="$RELEASE_DIR/constitute-minitool.zip"
 mkdir -p "$RELEASE_DIR"
 
 echo "==> Checking JS syntax (ES2017 strict static files)..."
-for f in "$DIST_DIR"/assets/js/*.js; do
+for f in "$DIST_DIR"/app/*.js; do
   node --check "$f"
 done
 

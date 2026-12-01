@@ -2,277 +2,159 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
   <title>由什么构成</title>
-  <!-- 极简关键首屏样式：保障 JS 解析前首帧即呈现优雅艺术暗房壳体，无白屏跳动 -->
+  <!-- 首帧关键样式：与开屏暗场同色，JS 解析前不闪白 -->
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; background: #0f1754; color: #f4f7ff; overflow: hidden; }
-    .atelier-shell {
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 12px;
-      background: #111c8a;
-    }
-    .poster-stage {
-      position: relative;
-      width: 318px;
-      height: 424px;
-      border-radius: 6px;
-      overflow: hidden;
-      background: linear-gradient(155deg, #0d1659 0%, #1d32c8 48%, #3254d8 100%);
-    }
+    html, body { margin: 0; height: 100%; background: #0a0a0d; overflow: hidden; }
+    .boot { position: fixed; left: 0; right: 0; top: 46%; text-align: center; color: rgba(243,238,228,0.62); font: 13px/1.6 serif; letter-spacing: 0.5em; }
   </style>
-  <link rel="stylesheet" href="./assets/style.css" />
+  <link rel="stylesheet" href="./app/style.css" />
 </head>
-<body>
-  <main id="atelier-shell" class="atelier-shell">
-    <div class="atelier-ambient" aria-hidden="true"></div>
+<body class="is-booting">
+  <p class="boot" id="boot">由什么构成</p>
 
-    <!-- 顶部边角无字微开关（严格避开原生右上角胶囊） -->
-    <header id="corner-rail" class="corner-rail">
-      <div class="corner-group">
-        <button id="btn-batch-photo" class="micro-btn" type="button" aria-label="批量选图填入">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="6" width="13" height="13" rx="2" />
-            <path d="M8 4h10a2 2 0 0 1 2 2v10" />
-            <circle cx="8.5" cy="10.5" r="1.1" />
-            <path d="M5 16.5l3.5-3.2 2.6 2.2 2.4-2 3.5 3" />
-          </svg>
-        </button>
+  <canvas id="ambient" class="ambient" aria-hidden="true"></canvas>
+  <div class="veil" id="veil" aria-hidden="true"></div>
 
-        <button id="btn-panoramic" class="micro-btn" type="button" aria-label="一图穿全格">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="4" width="16" height="16" rx="1.8" />
-            <path d="M9.33 4v16M14.67 4v16M4 9.33h16M4 14.67h16" />
-          </svg>
-        </button>
-
-        <button id="btn-double-exp" class="micro-btn" type="button" aria-label="背景双重曝光">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9.5" cy="12" r="5.2" />
-            <circle cx="14.5" cy="12" r="5.2" />
-          </svg>
-        </button>
-
-        <button id="btn-filter-grade" class="micro-btn" type="button" aria-label="实拍融色强度">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3.8C12 3.8 6.8 9.6 6.8 13.4a5.2 5.2 0 1 0 10.4 0C17.2 9.6 12 3.8 12 3.8z" />
-          </svg>
-          <span id="grade-dots" class="grade-dots" aria-hidden="true">
-            <span class="on"></span>
-            <span class="on"></span>
-            <span></span>
-          </span>
-        </button>
-      </div>
-
-      <div class="corner-group">
-        <button id="btn-replay-splash" class="micro-btn" type="button" aria-label="重播开屏快闪">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4.5 12a7.5 7.5 0 1 1 2.2 5.3" />
-            <path d="M4.5 7.2v4.8h4.8" />
-          </svg>
-        </button>
-      </div>
+  <main class="atelier" id="atelier">
+    <header class="placard" id="placard">
+      <p class="placard-line">
+        <span class="placard-no" id="placard-no">N&ordm;01</span>
+        <span class="placard-name" id="placard-name">错层梦境</span>
+      </p>
+      <div class="ticks" id="ticks" role="tablist" aria-label="八个世界"></div>
     </header>
 
-    <!-- 3:4 活态海报画布舞台 -->
-    <section id="stage-wrap" class="stage-wrap">
-      <div id="poster-stage" class="poster-stage" data-layout="scatter" data-frame="block" data-typo="glow_serif">
-        <!-- Layer 1：活态底景与图腾画布 -->
-        <canvas id="bg-canvas" class="stage-canvas"></canvas>
-
-        <!-- Layer 2：交互式标题、格子与落款层 -->
-        <div id="poster-layer" class="poster-layer">
-          <div id="poster-title-wrap" class="poster-title-wrap">
-            <div id="title-ghost-en" class="title-ghost-en" aria-hidden="true">DREAM</div>
-
-            <div id="title-line" class="title-line" role="button" tabindex="0" aria-label="编辑标题与主词">
-              <span id="title-pre" class="title-affix">你的 </span>
-              <span id="title-subject" class="title-subject">夢</span>
-              <span id="title-post" class="title-affix"> 由什么構成</span>
-            </div>
-
-            <div id="title-pinyin-col" class="title-pinyin-col" hidden role="button" tabindex="0" aria-label="编辑纵排标题"></div>
-            <div id="poster-subtitle" class="poster-subtitle"></div>
-
-            <!-- 标题原地轻编辑条（零大弹窗） -->
-            <div id="inline-title-editor" class="inline-title-editor" hidden>
-              <input id="title-editor-input" type="text" maxlength="8" placeholder="输入主词" aria-label="修改主词" />
-              <button id="btn-roll-subject" class="inline-tiny-btn" type="button" aria-label="随机主词">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="4" y="4" width="16" height="16" rx="3" />
-                  <circle cx="9" cy="9" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="15" cy="15" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="15" cy="9" r="1" fill="currentColor" stroke="none" />
-                  <circle cx="9" cy="15" r="1" fill="currentColor" stroke="none" />
-                </svg>
-              </button>
-              <button id="btn-cycle-title-frame" class="inline-tiny-btn" type="button" aria-label="切换命题句式">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 8h11M13 5l3 3-3 3" />
-                  <path d="M19 16H8M11 13l-3 3 3 3" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- 10 槽无损复用格子层 -->
-          <div id="poster-cells" class="poster-cells"></div>
-          <div id="scatter-echo" class="scatter-echo-strip" aria-hidden="true"></div>
-
-          <!-- 单格文字 / 落款原地轻编辑条 -->
-          <div id="cell-inline-editor" class="cell-inline-editor" hidden>
-            <input id="cell-editor-input" type="text" maxlength="18" placeholder="写下此刻…" aria-label="修改文案" />
-            <button id="btn-cell-dice" class="inline-tiny-btn" type="button" aria-label="重抽此格词">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="4" width="16" height="16" rx="3" />
-                <circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none" />
-                <circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" />
-                <circle cx="15" cy="15" r="1.1" fill="currentColor" stroke="none" />
-              </svg>
-            </button>
-          </div>
-
-          <div id="poster-signature" class="poster-signature" role="button" tabindex="0" aria-label="编辑或隐藏落款">—— 拾梦录 ——</div>
-        </div>
-
-        <!-- Layer 3：破格前景叠层与 6fps 沸腾手绘线画布 -->
-        <canvas id="fg-canvas" class="stage-canvas"></canvas>
-
-        <!-- 电影感开屏主词快闪帷幕 -->
-        <div id="splash-curtain" class="splash-curtain is-done" aria-hidden="true">
-          <div id="splash-flash-card" class="splash-flash-card"></div>
-          <div id="splash-hero-word" class="splash-hero-word"></div>
-          <div id="splash-flash-word" class="splash-flash-word"></div>
-        </div>
-
-        <!-- JS 未就绪时的静态降级提示 -->
-        <p id="static-boot-note" class="static-boot-note" role="status">正在唤醒艺术暗房… 若长时间未就绪，请退出后重新打开。</p>
-      </div>
+    <section class="stage" id="stage" aria-label="海报画布，轻点格子放入照片，轻点标题修改主词，左右滑动切换世界">
+      <canvas id="poster" class="poster"></canvas>
+      <p class="hint" id="hint">轻点格子放照片 · 轻点标题改主词 · 左右滑换世界</p>
     </section>
 
-    <!-- 底部极简无字「艺术基因符号轨」：零流派名、零模板标签 -->
-    <nav class="gene-dock" aria-label="艺术基因重塑">
-      <button id="btn-gene-layout" class="gene-btn" type="button" aria-label="重组构图骨架">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3.5" y="4" width="7.2" height="10.2" rx="1" />
-          <rect x="13.3" y="4" width="7.2" height="6.2" rx="1" />
-          <rect x="13.3" y="12.8" width="7.2" height="7.2" rx="1" />
-          <rect x="3.5" y="16.4" width="7.2" height="3.6" rx="1" />
-        </svg>
-      </button>
+    <section class="console" id="console" aria-label="构成式操作台">
+      <div class="formula" id="formula">
+        <button class="term term-subject" type="button" data-act="subject">
+          <span class="term-k">主词</span>
+          <span class="term-v" id="v-subject">「我」</span>
+        </button>
+        <button class="op op-eq" type="button" data-act="blind" aria-label="盲盒：随机重组全部基因">
+          <span class="op-glyph"></span>
+          <span class="term-k op-k">盲盒</span>
+        </button>
+        <button class="term" type="button" data-act="layout">
+          <span class="term-k">构图</span>
+          <span class="term-v" id="v-layout">错层</span>
+        </button>
+        <span class="op op-plus" aria-hidden="true"><span class="op-glyph"></span></span>
+        <button class="term" type="button" data-act="palette">
+          <span class="term-k">底色</span>
+          <span class="term-v" id="v-palette">钴蓝丝</span>
+        </button>
+        <span class="op op-plus" aria-hidden="true"><span class="op-glyph"></span></span>
+        <button class="term" type="button" data-act="finish">
+          <span class="term-k">质地</span>
+          <span class="term-v" id="v-finish">磨砂</span>
+        </button>
+        <span class="op op-plus" aria-hidden="true"><span class="op-glyph"></span></span>
+        <button class="term" type="button" data-act="deck">
+          <span class="term-k">词牌</span>
+          <span class="term-v" id="v-deck">梦核</span>
+        </button>
+      </div>
 
-      <button id="btn-gene-atmosphere" class="gene-btn" type="button" aria-label="重组氛围底景与色盘">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="8" />
-          <path d="M12 4a8 8 0 0 1 0 16V4z" fill="currentColor" opacity="0.82" />
-        </svg>
-      </button>
-
-      <button id="btn-gene-craft" class="gene-btn" type="button" aria-label="重组框体材质与破格装饰">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3.5c.6 4.1 1.9 5.4 6 6-4.1.6-5.4 1.9-6 6-.6-4.1-1.9-5.4-6-6 4.1-.6 5.4-1.9 6-6z" />
-          <path d="M18.2 15.8c.25 1.4.8 1.95 2.2 2.2-1.4.25-1.95.8-2.2 2.2-.25-1.4-.8-1.95-2.2-2.2 1.4-.25 1.95-.8 2.2-2.2z" />
-        </svg>
-      </button>
-
-      <button id="btn-gene-blindbox" class="gene-btn gene-btn-blindbox" type="button" aria-label="全维度艺术盲盒洗牌">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6L12 3z" />
-        </svg>
-      </button>
-
-      <button id="btn-gene-words" class="gene-btn" type="button" aria-label="重发整套诗意词牌">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="4" y="4" width="16" height="16" rx="3.2" />
-          <circle cx="8.6" cy="8.6" r="1.05" fill="currentColor" stroke="none" />
-          <circle cx="15.4" cy="8.6" r="1.05" fill="currentColor" stroke="none" />
-          <circle cx="12" cy="12" r="1.05" fill="currentColor" stroke="none" />
-          <circle cx="8.6" cy="15.4" r="1.05" fill="currentColor" stroke="none" />
-          <circle cx="15.4" cy="15.4" r="1.05" fill="currentColor" stroke="none" />
-        </svg>
-      </button>
-
-      <button id="btn-gene-export" class="gene-btn" type="button" aria-label="生成并分享作品">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M7 17L17 7" />
-          <path d="M9 7h8v8" />
-        </svg>
-      </button>
-    </nav>
+      <div class="tools" id="tools">
+        <button class="tool" type="button" data-act="batch">入图</button>
+        <button class="tool" type="button" data-act="panoramic" id="t-panoramic" aria-pressed="false">穿格</button>
+        <button class="tool" type="button" data-act="double" id="t-double" aria-pressed="false">叠影</button>
+        <button class="tool" type="button" data-act="filter" id="t-filter">融色<i id="t-filter-n">Ⅱ</i></button>
+        <button class="tool" type="button" data-act="replay">重播</button>
+        <button class="seal-btn" type="button" data-act="export" id="seal-btn" aria-label="出片">
+          <span class="seal-ink">出<br />片</span>
+        </button>
+      </div>
+    </section>
   </main>
 
-  <!-- 极简出片浮层 -->
-  <div id="export-sheet-backdrop" class="export-sheet-backdrop" hidden>
-    <div class="export-sheet" role="dialog" aria-label="导出与发布">
-      <div class="export-preview-row">
-        <img id="export-preview-thumb" class="export-preview-thumb" alt="成品预览" />
-        <div class="export-preview-meta">
-          <div id="export-preview-title" class="export-preview-title">由什么构成</div>
-          <div id="export-preview-hint" class="export-preview-hint">1080 × 1440 超清画幅已就绪</div>
-        </div>
-      </div>
+  <canvas id="fx" class="fx" aria-hidden="true"></canvas>
 
-      <div class="export-actions">
-        <button id="btn-export-live" class="export-action-btn is-primary" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="8.2" />
-            <circle cx="12" cy="12" r="4.2" stroke-dasharray="2.4 2.4" />
-            <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" />
-          </svg>
-          <span id="btn-export-live-label">发布动态 Live 实况笔记</span>
-        </button>
-
-        <button id="btn-export-static" class="export-action-btn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4" y="4" width="16" height="16" rx="2.5" />
-            <circle cx="9.2" cy="9.2" r="1.3" />
-            <path d="M5 17l4.2-4 3.2 2.8 2.8-2.4 3.8 3.6" />
-          </svg>
-          <span>发布高清海报笔记</span>
-        </button>
-
-        <div class="export-sub-row">
-          <button id="btn-export-album" class="export-action-btn" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 4.5v10.5M8 11.5l4 4 4-4" />
-              <path d="M5 18.5h14" />
-            </svg>
-            <span>存相册</span>
-          </button>
-
-          <button id="btn-export-comment" class="export-action-btn" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 6.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3v-3H5A1.5 1.5 0 0 1 3.5 16V8A1.5 1.5 0 0 1 5 6.5z" />
-            </svg>
-            <span>评论区晒同款</span>
-          </button>
-        </div>
-      </div>
-
-      <button id="btn-export-close" class="export-close-btn" type="button">继续创作</button>
+  <!-- 便签：单格编辑 -->
+  <div class="scrim" id="scrim" hidden></div>
+  <section class="sheet" id="sheet-cell" hidden aria-label="编辑格子">
+    <div class="sheet-head">
+      <p class="sheet-no"><span class="sheet-k">第</span><em id="cell-no">03</em><span class="sheet-k">格</span></p>
+      <button class="sheet-close" type="button" data-act="close">收起</button>
     </div>
+    <label class="field">
+      <span class="field-k">词</span>
+      <input id="cell-title" type="text" maxlength="10" autocomplete="off" />
+    </label>
+    <label class="field" id="cell-note-row">
+      <span class="field-k">注</span>
+      <input id="cell-note" type="text" maxlength="16" autocomplete="off" />
+    </label>
+    <div class="field" id="cell-pct-row">
+      <span class="field-k">占比</span>
+      <div class="stepper">
+        <button type="button" data-act="pct-" aria-label="减少">&minus;</button>
+        <output id="cell-pct">20%</output>
+        <button type="button" data-act="pct+" aria-label="增加">+</button>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="act act-main" type="button" data-act="cell-photo" id="cell-photo-btn">放入照片</button>
+      <button class="act" type="button" data-act="cell-reroll">换一句</button>
+      <button class="act" type="button" data-act="cell-clear" id="cell-clear-btn">移除照片</button>
+    </div>
+    <p class="sheet-tip" id="cell-tip">选中有照片的格子后，在画面上拖动即可取景</p>
+  </section>
+
+  <!-- 便签：主词与句式 -->
+  <section class="sheet" id="sheet-title" hidden aria-label="编辑主词">
+    <div class="sheet-head">
+      <p class="sheet-no"><span class="sheet-k">主词</span></p>
+      <button class="sheet-close" type="button" data-act="close">收起</button>
+    </div>
+    <label class="field field-big">
+      <input id="title-subject" type="text" maxlength="8" autocomplete="off" />
+      <button class="act" type="button" data-act="subject-dice">随机</button>
+    </label>
+    <div class="frames" id="frames"></div>
+    <label class="field">
+      <span class="field-k">落款</span>
+      <input id="title-sign" type="text" maxlength="12" autocomplete="off" />
+      <button class="act act-toggle" type="button" data-act="sign-toggle" id="sign-toggle" aria-pressed="true">显示</button>
+    </label>
+  </section>
+
+  <!-- 出片：展签式清单 -->
+  <section class="sheet sheet-export" id="sheet-export" hidden aria-label="出片">
+    <div class="sheet-head">
+      <p class="sheet-no"><span class="sheet-k">出片</span></p>
+      <button class="sheet-close" type="button" data-act="close">收起</button>
+    </div>
+    <ol class="ledger">
+      <li><button type="button" data-act="out-live"><em>Ⅰ</em><span class="l-main">发布实况笔记</span><span class="l-sub">live photo · 开屏仪式</span></button></li>
+      <li><button type="button" data-act="out-note"><em>Ⅱ</em><span class="l-main">发布高清海报</span><span class="l-sub">still · 1080 × 1440</span></button></li>
+      <li><button type="button" data-act="out-album"><em>Ⅲ</em><span class="l-main">存入相册</span><span class="l-sub">album</span></button></li>
+      <li><button type="button" data-act="out-comment"><em>Ⅳ</em><span class="l-main">评论区晒同款</span><span class="l-sub">relay · 附带配方</span></button></li>
+    </ol>
+  </section>
+
+  <div class="busy" id="busy" hidden>
+    <p class="busy-t" id="busy-t">显影中</p>
+    <div class="busy-bar"><i id="busy-bar"></i></div>
   </div>
+  <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
-  <!-- 极轻浮尘提示 -->
-  <div id="toast-pill" class="toast-pill" role="status" aria-live="polite"></div>
+  <input id="file-one" type="file" accept="image/*" hidden />
+  <input id="file-many" type="file" accept="image/*" multiple hidden />
 
-  <!-- 隐藏的拼图 SVG clipPath 容器与系统相册选择器 -->
-  <svg id="jigsaw-svg-defs" class="svg-defs-hidden" aria-hidden="true"></svg>
-  <input id="single-photo-input" class="sr-only-input" type="file" accept="image/*" />
-  <input id="batch-photo-input" class="sr-only-input" type="file" accept="image/*" multiple />
-
-  <!-- 经典外置 defer 脚本，按依赖顺序加载，严守容器 CSP -->
-  <script defer src="./assets/js/01-xhs-bridge.js"></script>
-  <script defer src="./assets/js/02-lexicon.js"></script>
-  <script defer src="./assets/js/03-genes.js"></script>
-  <script defer src="./assets/js/04-canvas-art.js"></script>
-  <script defer src="./assets/js/05-app.js"></script>
+  <script src="./app/01-xhs-bridge.js" defer></script>
+  <script src="./app/02-lexicon.js" defer></script>
+  <script src="./app/03-genes.js" defer></script>
+  <script src="./app/04-render.js" defer></script>
+  <script src="./app/05-splash.js" defer></script>
+  <script src="./app/06-app.js" defer></script>
 </body>
 </html>
